@@ -3317,7 +3317,7 @@ describe("10. Catalogue Étendu (60 exercices), PDC, Vitesse/Pliométrie, SVG & 
     const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
     const swContent = fs.readFileSync(path.join(rootDir, "sw.js"), "utf8");
 
-    assert.match(swContent, /const\s+CACHE_NAME\s*=\s*["']webstrength-v1\.12\.0["']\s*;/);
+    assert.match(swContent, /const\s+CACHE_NAME\s*=\s*["']webstrength-v1\.12\.2["']\s*;/);
 
     const precacheMatch = swContent.match(/const\s+PRECACHE_ASSETS\s*=\s*\[([\s\S]*?)\]\s*;/);
     assert.ok(precacheMatch, "PRECACHE_ASSETS introuvable dans sw.js");
@@ -4667,7 +4667,7 @@ describe("13. Extension Sprint v1.12.0 (60 exercices) & SVG Animés", () => {
     const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
     const swContent = fs.readFileSync(path.join(rootDir, "sw.js"), "utf8");
 
-    assert.match(swContent, /const\s+CACHE_NAME\s*=\s*["']webstrength-v1\.12\.0["']\s*;/);
+    assert.match(swContent, /const\s+CACHE_NAME\s*=\s*["']webstrength-v1\.12\.2["']\s*;/);
     const noCacheMatches = swContent.match(/\{\s*cache\s*:\s*["']no-cache["']\s*\}/g) ?? [];
     assert.equal(
       noCacheMatches.length >= 2,

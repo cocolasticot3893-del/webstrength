@@ -4,6 +4,12 @@
  */
 
 import {
+  ECOSYSTEM_LEDGER_KEY,
+  getActiveInterferenceLocks,
+  readEcosystemLedger,
+  recordInterferenceEvent,
+} from "./ecosystemLedger.js";
+import {
   CATALOG,
   CUSTOM_TEMPLATES,
   DIRECTORY_CATEGORIES,
@@ -2233,7 +2239,16 @@ function initStep2Events() {
     state.session.notes = event.target.value;
   });
 
-  $("submit-session-btn").addEventListener("click", () => handleSubmitSession());
+  $("submit-session-btn").addEventListener("click", async () => {
+    await handleSubmitSession();
+    const rawFocus = String(state.session?.focus ?? state.session?.mode ?? "").toUpperCase();
+    const kboxMode = rawFocus.includes("ISO")
+      ? "ISO"
+      : rawFocus.includes("NEURAL") || rawFocus.includes("OTG")
+        ? "NEURAL"
+        : "HEAVY_ECC";
+    globalThis.recordWebStrengthLedgerEvent?.(kboxMode);
+  });
   initVoiceDictation();
 }
 
@@ -3898,6 +3913,52 @@ async function bootstrap() {
   await refreshOutboxBadge();
   void resolveAndSyncModelsAtStartup();
   refreshContext();
+  initEcosystemStrengthGuard();
+}
+
+function initEcosystemStrengthGuard() {
+  if (typeof document === "undefined") return;
+  const renderGuard = () => {
+    const ledger = readEcosystemLedger();
+    const locks = getActiveInterferenceLocks(Date.now());
+    const cwiLock = locks.find((l) => l.blockedTarget === "KBOX_HEAVY_OR_SPRINT");
+    const rf = ledger.readinessFlags ?? {};
+    const tendonOrSncRed = rf.tendon === "RED" || rf.snc === "RED";
+    const lastRide = ledger.interferenceTimestamps?.lastKeyRide;
+    let highKjRecent = false;
+    if (lastRide?.at && Number(lastRide.kj) > 3000) {
+      const h = (Date.now() - Date.parse(lastRide.at)) / 3600000;
+      if (Number.isFinite(h) && h >= 0 && h < 18) highKjRecent = true;
+    }
+
+    let banner = document.getElementById("ecosystem-ledger-banner");
+    if (!tendonOrSncRed && !highKjRecent && !cwiLock) {
+      if (banner) banner.hidden = true;
+      return;
+    }
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "ecosystem-ledger-banner";
+      banner.className = "error-banner";
+      banner.setAttribute("role", "status");
+      const main = document.querySelector("main") || document.body;
+      main.prepend(banner);
+    }
+    banner.hidden = false;
+    const reasons = [];
+    if (tendonOrSncRed) reasons.push("Feu Tendon/SNC Rouge");
+    if (highKjRecent) reasons.push("Vélo > 3000 kJ < 18h");
+    if (cwiLock) reasons.push(`CWI récent (${cwiLock.remainingHours}h)`);
+    banner.textContent = `Garde-fou kBox4 (${reasons.join(" · ")}) : mode dégradé recommandé — Overcoming Isometrics 4x6s ou kBox4 OTG basse inertie.`;
+  };
+
+  renderGuard();
+  globalThis.addEventListener?.("storage", (ev) => {
+    if (ev?.key === ECOSYSTEM_LEDGER_KEY) renderGuard();
+  });
+  globalThis.recordWebStrengthLedgerEvent = (mode = "HEAVY_ECC") => {
+    recordInterferenceEvent("KBOX_HEAVY", { mode });
+  };
 }
 
 if (typeof document !== "undefined") {
