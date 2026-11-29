@@ -1,11 +1,11 @@
-/**
+﻿/**
  * Service Worker offline-first pour WebStrength.
- * Stratégie Network-First sur les assets locaux de même origine avec repli cache
+ * StratÃ©gie Network-First sur les assets locaux de mÃªme origine avec repli cache
  * pour garantir un fonctionnement 100 % autonome au garage.
  * Ne jamais intercepter ni mettre en cache Intervals.icu ou les API Google/Gemini.
  */
 
-const CACHE_NAME = "webstrength-v1.12.2";
+const CACHE_NAME = "webstrength-v1.12.4";
 
 const PRECACHE_ASSETS = [
   "./",
@@ -93,7 +93,7 @@ const PRECACHE_ASSETS = [
 ];
 
 /**
- * Pré-cache tous les assets applicatifs locaux lors de l'installation
+ * PrÃ©-cache tous les assets applicatifs locaux lors de l'installation
  * en contournant le cache HTTP navigateur.
  */
 self.addEventListener("install", (event) => {
@@ -106,7 +106,7 @@ self.addEventListener("install", (event) => {
             const response = await fetch(assetUrl, { cache: "no-cache" });
             if (!response.ok) {
               throw new Error(
-                `Échec du pré-cache (${response.status}) : ${assetUrl}`
+                `Ã‰chec du prÃ©-cache (${response.status}) : ${assetUrl}`
               );
             }
             return cache.put(assetUrl, response);
@@ -118,7 +118,7 @@ self.addEventListener("install", (event) => {
 });
 
 /**
- * Purge les anciens caches lors de l'activation et prend le contrôle des clients.
+ * Purge les anciens caches lors de l'activation et prend le contrÃ´le des clients.
  */
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -136,7 +136,7 @@ self.addEventListener("activate", (event) => {
 });
 
 /**
- * Vérifie si la requête cible un hôte API externe à exclure strictement.
+ * VÃ©rifie si la requÃªte cible un hÃ´te API externe Ã  exclure strictement.
  * @param {URL} url
  * @returns {boolean}
  */
@@ -153,8 +153,8 @@ function isExcludedExternalHost(url) {
 }
 
 /**
- * Stratégie Network-First pour les requêtes GET de même origine.
- * En cas d'échec réseau (mode garage hors-ligne), retourne la copie en cache.
+ * StratÃ©gie Network-First pour les requÃªtes GET de mÃªme origine.
+ * En cas d'Ã©chec rÃ©seau (mode garage hors-ligne), retourne la copie en cache.
  */
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -169,7 +169,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Exclusion stricte de toute requête vers intervals.icu, googleapis.com ou autre origine
+  // Exclusion stricte de toute requÃªte vers intervals.icu, googleapis.com ou autre origine
   if (isExcludedExternalHost(url) || url.origin !== self.location.origin) {
     return;
   }
