@@ -1258,7 +1258,7 @@ describe("6. Résilience Stockage & Clients (vault.js, outbox.js, geminiClient.j
     );
 
     const saved = saveVault({
-      INTERVALS_API_KEY: "dummy_intervals_key_123",
+      INTERVALS_API_KEY: "dummy_intervals_key_123", // gitleaks:allow
       GEMINI_API_KEY: "dummy_gemini_key_456",
       LLM_MODEL: "gemini-2.5-flash",
     });
@@ -1289,7 +1289,7 @@ describe("6. Résilience Stockage & Clients (vault.js, outbox.js, geminiClient.j
     assert.equal(imported.W_PRIME_J, 21500);
     assert.equal(imported.NEW_THIRD_PARTY_KEY, "preserve_me");
     assert.equal(imported.LLM_MODEL, "gemini-2.5-pro");
-    assert.equal(imported.INTERVALS_API_KEY, "dummy_intervals_key_123");
+    assert.equal(imported.INTERVALS_API_KEY, "dummy_intervals_key_123"); // gitleaks:allow
 
     // Repli si JSON principal corrompu : récupération depuis les clés plates résiduelles
     globalThis.localStorage.setItem(VAULT_KEY, "{corrompu");
